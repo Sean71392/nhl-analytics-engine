@@ -1,6 +1,10 @@
 # IceEdge Hockey Analytics — website source
 
-This directory is a source backup of the published IceEdge website (version 8, 2026-12-23; Site source commit `e70b5c87307320039a2db5a66ffc64aef831ce32`), including the black theme, sortable NHL roster and line-combination tables, team logos, the updated opposing-goaltenders panel, NHL/MoneyPuck combined roster, player profiles and pregame team comparisons.
+This directory is a source backup of the published IceEdge website (version 9, 2026-12-23; Site source commit `9da3d5a68e1c21da187a1c8fc9fcf3cc1e7026b0`), including the black theme, sortable NHL roster and line-combination tables, team logos, the updated opposing-goaltenders panel, NHL/MoneyPuck combined roster, player profiles and pregame team comparisons.
+
+## Skater leaderboard (version 9)
+
+The leaderboard and its CSV export include only skaters with a recorded appearance no more than 10 calendar days before the dataset stats-through date (inclusive). Missing, invalid and future dates are omitted. Team roster views and source data are unchanged. The cutoff recalculates automatically when a newer CSV snapshot is loaded.
 
 ## NHL integration (version 8)
 
