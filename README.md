@@ -1,44 +1,67 @@
-# IceEdge • NHL Data Science Lab
+# IceEdge | NHL Analytics Engine
 
-A beginner-friendly data science portfolio using Python and NumPy. Standalone scripts, a Jupyter notebook, automated tests, and a synthetic example dataset are included.
+A private Python and NumPy hockey analytics project that transforms MoneyPuck game-level CSV data into a portable data snapshot for the [IceEdge dashboard](https://iceedge-hockey-analytics.engagingcactus10.chatgpt.site).
 
-## Run locally (macOS / Linux)
+## What the engine does
+
+- Skater expected goals (xG) and xG per game over the most recent 5 and 10 appearances.
+- Goalie GSAx, save percentage and goals-against average.
+- Recent 5-on-5 line combinations and expected goals share.
+- NumPy-based form comparisons, descriptive diagnostics, illustrative Poisson goal probabilities and seeded Monte Carlo regulation-game simulations.
+- Validation of required columns, teams, dates, duplicates and coverage, with protection against overwriting the last valid snapshot with older data.
+
+The NHL Web API is integrated on the dashboard for schedules and current rosters; the CSV pipeline itself does not call that API. The research routines are descriptive or illustrative, not a trained or calibrated machine-learning model.
+
+## Repository layout
+
+```text
+.github/workflows/iceedge-csv-update.yml  # Automated tests and CSV build
+iceedge_pipeline/
+  analytics.py                         # NumPy research functions
+  build_snapshot.py                    # CSV validation and JSON export
+  requirements.txt                     # NumPy dependency
+  teams.json                           # 32-team configuration
+iceedge-data/
+  incoming/                            # Date-stamped private inputs
+  published/                           # Generated latest.json
+tests/test_pipeline.py                 # Synthetic tests
+ICEEDGE-DATA-SETUP.md                   # Connection and daily update guide
+```
+
+## Quick start (macOS / Linux)
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python run.py
+python -m pip install -r iceedge_pipeline/requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-On Windows, activate with `.venv\Scripts\activate`. The runner writes `outputs/recent_form.csv` and `outputs/report.json`. For a notebook, install Jupyter (`python -m pip install jupyter`), launch `jupyter notebook`, then open `notebooks/iceedge_lab.ipynb`. Or upload the package and notebook to Colab, keeping the folder structure intact and setting the notebook working directory to the project root.
+On Windows, activate with `.venv\\Scripts\\activate`. The tests generate fictional sample data in temporary directories; no external dataset is needed.
 
-## Four projects
+## Update the IceEdge dashboard
 
-| Project | NumPy skills | What it demonstrates |
-| --- | --- | --- |
-| Recent xG form | arrays, boolean masks, vectorization, argsort | compare the latest five games against the preceding five using nested windows |
-| Goal probability | exp, expm1, clipping | an illustrative Poisson model for zero / one / multiple goals |
-| Matchup simulator | default_rng, poisson, mean, bincount | Monte Carlo simulation and regulation score distributions |
-| xG diagnostics | masks, corrcoef, mean, abs, sqrt | same-period expected vs observed goals, error and group-level averages |
+1. Create a folder such as `iceedge-data/incoming/2026-12-23/`.
+2. Add the three MoneyPuck team CSV ZIPs (Skaters, Goalies, Lines) to that folder, or use the `skaters/`, `goalies/` and `lines/` CSV subdirectories. Add all three groups in one commit to `main`.
+3. Under **Actions**, check **Build IceEdge from CSVs**. The workflow tests the code, builds the latest dated folder, and commits `iceedge-data/published/latest.json` when valid. Until data is uploaded, there is nothing to publish.
+4. In the private dashboard, use **Data & updates** to connect this repository with a fine-grained GitHub access token limited to **Contents: Read-only**. Keep the token out of commits and chat. Click **Refresh GitHub data** after a successful run.
 
-## Bring your own data
-
-Use the IceEdge site's **Skater leaderboard → Download CSV** (clear filters for all skaters) or a compatible JSON snapshot. The required columns are `team`, `name`, `xg5`, `games5`, `xg10`, `games10`, `goals`. `xg5` and `xg10` are aggregate individual expected goals, and `goals` is the last-five total. All other columns are optional. Blank/non-finite numbers are treated as missing, not zero. Do not publish or redistribute proprietary/sourced data unless permitted by its provider. The included CSV is completely fictional and is safe to use as an example in a public repository.
+For a local build after adding input files:
 
 ```sh
-python run.py --data /path/to/IceEdge_skaters_YYYY-MM-DD.csv --output outputs/real
-python run.py --home-xg 3.4 --away-xg 2.6 --trials 50000 --seed 42
+python iceedge_pipeline/build_snapshot.py
 ```
 
-The form project requires five and ten complete nested game windows. The diagnostics require five complete games. They describe historical aggregate outcomes; they do not constitute an out-of-sample model test. The Poisson scoring model assumes a constant event rate and independent goals. The simulator uses user-specified team means, independent regulation goal counts and leaves ties unresolved. There is no automatic injury, goalie, schedule, or odds adjustment. No claim of live or calibrated predictive accuracy is made.
+See [ICEEDGE-DATA-SETUP.md](ICEEDGE-DATA-SETUP.md) for details, calculations and data limitations.
 
-## GitHub portfolio
+## Sources and responsible use
 
-1. Create an empty repository on GitHub called `iceedge-python-lab` (initially private).
-2. Unzip these files to the repository, and commit them with GitHub Desktop or Git.
-3. Use the example dataset and run the tests. The included GitHub Actions workflow automatically validates the examples on push.
-4. Add your own research notes and verified findings to this README; publish only code/data you have rights to share.
+Game-level analytics: [MoneyPuck](https://moneypuck.com/data.htm). Schedule and roster data on the separate dashboard: [NHL](https://www.nhl.com/). Keep sourced datasets private and review the provider's usage terms before redistributing them. Never commit a personal access token, API key or credentials.
 
-**Next step:** collect date-stamped player-game records and train a model using chronological splits; compute features strictly from games before the predicted game, compare with a baseline, and measure log loss/Brier score and calibration. The included dashboard snapshot alone cannot support this honest backtest.
+Historical expected goals and simulations are exploratory statistics, not guaranteed predictions. CSV inputs do not identify confirmed starting goalies, injuries or projected lineups.
+
+## Roadmap
+
+- Expand chronological, out-of-sample backtesting with baseline comparisons and calibration.
+- Add notebook-based research and charts using data permitted for publication.
+- Extend tests and data coverage checks as new seasons are introduced.
