@@ -1,6 +1,13 @@
 # IceEdge Hockey Analytics — website source
 
-This directory is a source backup of the published IceEdge website (version 7, 2026-12-23; Site source commit `b308bfc28c4eaf997d0ff02145a2e582d2816e28`), including the black theme, sortable NHL roster and line-combination tables, team logos, and the updated opposing-goaltenders panel.
+This directory is a source backup of the published IceEdge website (version 8, 2026-12-23; Site source commit `e70b5c87307320039a2db5a66ffc64aef831ce32`), including the black theme, sortable NHL roster and line-combination tables, team logos, the updated opposing-goaltenders panel, NHL/MoneyPuck combined roster, player profiles and pregame team comparisons.
+
+## NHL integration (version 8)
+
+- **Combined roster:** exact NHL player-ID and team-code match to MoneyPuck; current official roster with season stats, alongside rolling xG. Unmatched xG values remain blank; the CSV view retains historical participants. Current rosters are not confirmed lineups or historical roster snapshots.
+- **Player profiles:** select a player name from the CSV, Combined, NHL roster or leaderboard. The worker retrieves NHL player landing data and regular-season game logs; filter last 5/10/20 matching appearances by home, away or selected opponent. NHL season stats and MoneyPuck samples are labeled separately.
+- **Team comparison:** uses completed NHL regular-season games strictly before the selected slate date; W–L–OTL, venue splits, recent records, league schedule-derived scoring averages, days since latest completed game and head-to-head history. Game score totals may include shootout adjustments. MoneyPuck roster aggregates remain a separate current snapshot, not a historical pregame xG metric.
+- **New API routes:** `/api/nhl/player/{playerId}/{season}` and `/api/nhl/club/{team}/{season}`; only validated NHL IDs/teams and season parameters are accepted. The Worker caches results briefly and exposes errors and partial data explicitly.
 
 ## Directory guide
 

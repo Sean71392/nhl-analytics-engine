@@ -13,7 +13,7 @@ function applyGithub(result,force=false){
  if(snapshot.through<original.through){githubUi.warning='GitHub snapshot is older than the published CSV snapshot. Keeping the newer data.';return}
  if(!force&&data.through>snapshot.through)return;
  data={...snapshot,source:'GitHub · '+snapshot.source,github:true};githubUi.paused=false;if(!data.teams.some(t=>t.code===st.team))st.team=data.teams[0].code;
- if(nhlUi.mode!=='nhl'){nhlUi.mode='nhl';nhlUi.rosterMode='workbook';loadNhlSchedule(nhlUi.date)}
+ if(nhlUi.mode!=='nhl'){nhlUi.mode='nhl';nhlUi.rosterMode='combined';loadNhlSchedule(nhlUi.date)}
 }
 async function syncGithub(force=false){
  if(githubUi.busy)return;githubUi.busy=true;if(force)render();

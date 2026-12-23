@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+test('combined roster joins same-team NHL IDs, profile filters and matchup data use correct samples',async()=>{
+ const e={},events={};const fixtureDate='2026-12-23',season='20262027';
+ const official=[{id:8484762,name:'Beckett Sennecke (official)',position:'R',games:30,goals:10,assists:15,points:25,shots:90,plusMinus:4},{id:8485555,name:'Beckett Sennecke',position:'R',games:2,goals:0,assists:1,points:1,shots:2,plusMinus:0}];
+ const g={id:2026021234,date:'2026-12-22',team:'ANA',opponent:'NYR',venue:'Home',goals:1,assists:1,points:2,shots:4,toi:1000,ppPoints:1};
+ const games=[g,{...g,id:2026021233,date:'2026-12-20',venue:'Away',opponent:'PHI',shots:2,points:1},{...g,id:2026021232,date:'2026-12-18',opponent:'NYR',shots:5}];
+ const clubGames=[{id:1,date:'2026-12-23',opponent:'NYR',venue:'Home',gf:5,ga:2,result:'W'}, {id:2,date:'2026-12-22',opponent:'NYR',venue:'Home',gf:3,ga:2,result:'W'}, {id:3,date:'2026-12-20',opponent:'PHI',venue:'Away',gf:1,ga:2,result:'OTL'}, {id:4,date:'2026-12-18',opponent:'NYR',venue:'Home',gf:1,ga:4,result:'L'}];
+ let calls=[];
+ const ctx={console,document:{activeElement:null,querySelector:s=>e[s]??={innerHTML:'',textContent:'',hidden:false},querySelectorAll:()=>[],addEventListener:(n,f)=>(events[n]??=[]).push(f)},localStorage:{getItem:()=>null},history:{replaceState(){}},location:{hash:''},setTimeout,Blob,URL,Math,fetch:async path=>{calls.push(path);let result;
+ if(path.includes('/api/github/'))result={connected:false,status:'disconnected'};
+ else if(path.includes('/score/'))result={date:fixtureDate,previous:'2026-12-22',next:'2026-12-24',games:[{id:123,home:{code:'ANA',score:null},away:{code:'NYR',score:null},state:'FUT'}]};
+ else if(path.includes('/player/'))result={player:{id:8484762,name:'Beckett Sennecke',team:'ANA',headshot:'https://assets.nhle.com/test.png'},profileAvailable:true,logAvailable:true,season,seasonStats:{games:3,goals:3,assists:3,points:6,shots:11},games};
+ else if(path.includes('/club/'))result={team:path.split('/')[4],season,games:clubGames};
+ else result={team:path.split('/').at(-1),season:Number(season),gameType:2,statsAvailable:true,fetchedAt:'2026-12-23T12:00:00Z',skaters:official,goalies:[]};
+ return Response.json(result)
+ }};
+ ctx.window=ctx;ctx.addEventListener=()=>{};ctx.scrollTo=()=>{};
+ vm.createContext(ctx);for(const f of ['data.js','import.js','research.js','lab.js','nhl.js','github.js','analytics.js','app.js'])vm.runInContext(fs.readFileSync('web/'+f,'utf8'),ctx,{filename:f});
+ const tick=()=>new Promise(r=>setTimeout(r,0));
+ const click=async dataset=>{for(const fn of events.click)await fn({target:{closest:()=>({dataset,classList:{contains:()=>false}})}});await tick()};
+ await tick();await click({gameTeam:'ANA',gameOpp:'NYR'});
+ assert.match(e['#content'].innerHTML,/MoneyPuck xG and official NHL season statistics/);
+ assert.match(e['#content'].innerHTML,/1 matched by NHL player ID/);
+ assert.equal(vm.runInContext("combinedRows(nhlUi.rosters.get('ANA').data,'ANA')[0].xgRate",ctx),0.708);
+ assert.equal(vm.runInContext("combinedRows(nhlUi.rosters.get('ANA').data,'ANA')[1].xgRate",ctx),null);
+ assert.equal(vm.runInContext("samplePlayer('8484762','NYR')",ctx),undefined);
+ await click({combinedSort:'points'});assert.equal(vm.runInContext('combinedSorting.key',ctx),'points');
+ await click({profileId:'8484762',profileTeam:'ANA',profileName:'Beckett Sennecke'});
+ assert.match(e['#content'].innerHTML,/NHL game log/);
+ assert.match(e['#content'].innerHTML,/Official NHL season production/);
+ assert.match(e['#content'].innerHTML,/Shots on goal by game/);
+ for(const fn of events.change)await fn({target:{id:'profile-split',value:'opponent'}});
+ assert.match(e['#content'].innerHTML,/2 returned/);
+ assert.equal(vm.runInContext("filterProfileGames(profileUi.entry.data.games,'Away',null,10).length",ctx),1);
+ await click({profileBack:'1'});assert.equal(vm.runInContext('st.view',ctx),'overview');
+ await click({openCompare:'1'});assert.match(e['#content'].innerHTML,/Head-to-head record/);
+ assert.match(e['#content'].innerHTML,/MoneyPuck skater comparison/);
+ assert.equal(vm.runInContext("teamForm(clubUi.get('ANA|20262027').data.games,'2026-12-23','NYR').record",ctx),'1–1–1');
+ assert.equal(vm.runInContext("teamForm(clubUi.get('ANA|20262027').data.games,'2026-12-23','NYR').h2hGames",ctx),2);
+ assert.equal(vm.runInContext("teamForm(clubUi.get('ANA|20262027').data.games,'2026-12-23','NYR').days",ctx),1);
+ assert.ok(calls.some(p=>p.includes('player/8484762/20262027')));
+});
