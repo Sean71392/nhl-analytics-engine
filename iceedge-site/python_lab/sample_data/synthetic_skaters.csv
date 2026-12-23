@@ -1,0 +1,10 @@
+team,name,pos,xg5,games5,xg10,games10,goals
+DEMO-A,Example Center,C,2.4,5,3.7,10,3
+DEMO-A,Example Winger,R,1.6,5,4.2,10,1
+DEMO-A,Example Defender,D,0.3,5,0.8,10,0
+DEMO-B,Example Forward,L,1.9,5,3.1,10,2
+DEMO-B,Example Defenseman,D,0.7,5,1.2,10,1
+DEMO-B,Example Rookie,C,0.4,2,0.4,2,0
+DEMO-C,Example Veteran,L,1.2,5,2.7,10,1
+DEMO-C,Example Sniper,R,3.1,5,5.4,10,2
+DEMO-C,Example Reserve,C,,0,,0,

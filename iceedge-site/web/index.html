@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1422">
+<title>IceEdge · Hockey Analytics</title>
+<meta name="description" content="Explore NHL matchups, expected goals, skater trends, goaltending and Python/NumPy research projects.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <a class="brand" href="#overview" aria-label="IceEdge home"><span class="brand-mark"><span></span><span></span><span></span></span><div><strong>ICE<span>EDGE</span></strong><small>HOCKEY ANALYTICS</small></div></a>
+  <div class="nav-label">ANALYSIS</div>
+  <nav aria-label="Main navigation">
+  <button data-view="overview" class="nav active"><span class="nav-icon">▥</span>Matchup dashboard</button>
+  <button data-view="skaters" class="nav"><span class="nav-icon">⌁</span>Skater leaderboard</button>
+  <button data-view="goalies" class="nav"><span class="nav-icon">◎</span>Goaltenders</button>
+  <button data-view="lines" class="nav"><span class="nav-icon">≋</span>Line combinations</button>
+  <button data-view="teams" class="nav"><span class="nav-icon">▦</span>Team comparison</button>
+  </nav>
+  <div class="nav-label secondary">WORKSPACE</div>
+  <button data-view="research" class="nav"><span class="nav-icon">⌘</span>Data Science Lab</button>
+  <button data-view="data" class="nav"><span class="nav-icon">⟳</span>Data &amp; updates</button>
+  <div class="sidebar-bottom"><span class="tiny-dot"></span><div><strong id="sidebar-date">Dec 16, 2026</strong><small>Data snapshot</small></div></div>
+</aside>
+<main>
+<header class="topbar"><div class="mobile-brand">ICE<span>EDGE</span></div><div class="top-context"><span class="league-mark">NHL</span><span>2026–27 Season</span><span class="top-sep">/</span><span id="top-date"></span></div><div class="top-actions"><button class="outline-button research-shortcut" data-view="research">Data Science Lab</button><button class="outline-button" data-view="data"><span>⟳</span> Update data</button></div></header>
+<section class="slate-section" id="slate-section"><div class="slate-heading"><span class="eyebrow">GAME SLATE</span><span id="game-count"></span></div><div id="slate-controls"></div><div id="slate" class="slate"></div></section>
+<div id="content" class="content" aria-live="polite"></div>
+<footer><span>IceEdge · Independent hockey analytics</span><span>Sources: MoneyPuck CSV / workbook · NHL Web API · Not confirmed lineups</span></footer>
+</main>
+</div>
+<template id="empty"><div class="empty">No matching records.</div></template>
+<script src="data.js"></script><script src="import.js"></script><script src="research.js"></script><script src="lab.js"></script><script src="nhl.js"></script><script src="github.js"></script><script src="app.js"></script>
+</body>
+</html>
