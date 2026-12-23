@@ -1,6 +1,11 @@
 # IceEdge Hockey Analytics — website source
 
-This directory is a source backup of the published IceEdge website (version 9, 2026-12-23; Site source commit `9da3d5a68e1c21da187a1c8fc9fcf3cc1e7026b0`), including the black theme, sortable NHL roster and line-combination tables, team logos, the updated opposing-goaltenders panel, NHL/MoneyPuck combined roster, player profiles and pregame team comparisons.
+This directory is a source backup of the published IceEdge website (version 10, 2026-12-23; Site source commit `e83253c63ecece829dea5a9a0c8c153957cc6749`), including the black theme, sortable NHL roster and line-combination tables, team logos, the updated opposing-goaltenders panel, NHL/MoneyPuck combined roster, player profiles and pregame team comparisons.
+
+## Player game analysis (version 10)
+
+- Select goals, assists, points, shots on goal or individual expected goals; choose an at-least/at-most threshold. The historical hit rates use the most recent 5, 10, season-to-date, and current-season head-to-head appearances with available statistics. The game table includes individual xG, score, TOI and official NHL counting stats.
+- The active CSV pipeline preserves per-game MoneyPuck all-situations xG in the optional `gameXg` map, keyed by official NHL player ID with tuples of game ID, team and xG. Match all three fields; missing xG stays blank, and real zeros remain valid. A bundled fallback contains CSV xG through December 22, 2026. These are historical statistics, not forecasts.
 
 ## Skater leaderboard (version 9)
 
@@ -20,7 +25,7 @@ The leaderboard and its CSV export include only skaters with a recorded appearan
 - `scripts/`: local preview and build.
 - `tests/`: Node.js tests covering the UI, NHL responses, and private GitHub integration.
 - `python_lab/`: Python/NumPy analytics examples, notebook, synthetic sample data, and tests.
-- `github_setup/`: historical export of the site’s CSV pipeline setup; reference only. The repository-root pipeline and workflow are the active ones.
+- `github_setup/`: updated downloadable copy of the site’s CSV pipeline setup; reference only. The repository-root pipeline and workflow are the active ones.
 - `extract.py`: historical workbook importer; not required for normal CSV updates.
 - `.openai/hosting.json`: existing Site build configuration and project identifier (no runtime credentials).
 

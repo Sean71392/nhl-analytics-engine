@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "iceedge_pipeline"))
 from analytics import recent_form, scoring_probabilities, simulate_game, xg_diagnostics
-from build_snapshot import CODES, COMMON, KINDS, build
+from build_snapshot import CODES, COMMON, KINDS, build, skater_game_xg
 
 class AnalyticsTests(unittest.TestCase):
     def test_form_compares_nonoverlapping_windows(self):
@@ -63,7 +63,7 @@ def write_fixture(root):
                                gameDate=f"202612{n:02d}", playerTeam=team,
                                position={"skaters": "C", "goalies": "G", "lines": "line"}[kind],
                                situation="5on5" if kind == "lines" else "all", icetime=1200)
-                    row[keys[0]] = team + "-synthetic"
+                    row[keys[0]] = str(8480000+sorted(CODES).index(team)) if kind == "skaters" else team + "-synthetic"
                     row.update(values[kind])
                     if kind == "skaters":
                         row["I_F_xGoals"] = n / 10
@@ -88,6 +88,16 @@ class PipelineTests(unittest.TestCase):
             self.assertAlmostEqual(d["lines"][0]["share"], .75)
             self.assertEqual(d["research"]["diagnostics"]["n"], 32)
             self.assertFalse(d["injuriesAvailable"])
+            self.assertEqual(len(d["gameXg"]),32)
+            pid=d["skaters"][0]["playerId"]
+            self.assertEqual(len(d["gameXg"][pid]),10)
+            self.assertEqual(d["gameXg"][pid][0],[2026020010,d["skaters"][0]["team"],1.0])
+
+    def test_game_xg_preserves_zero_and_trade_history(self):
+        rows=[dict(id="8480001",gameId="2026020001",team="NYR",I_F_xGoals=0.0),dict(id="8480001",gameId="2026020002",team="NJD",I_F_xGoals=.36)]
+        self.assertEqual(skater_game_xg(rows),{"8480001":[[2026020002,"NJD",.36],[2026020001,"NYR",0.0]]})
+        with self.assertRaisesRegex(ValueError,"Duplicate skater/game"):
+            skater_game_xg(rows+[dict(rows[0],team="NJD")])
 
     def test_missing_team_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

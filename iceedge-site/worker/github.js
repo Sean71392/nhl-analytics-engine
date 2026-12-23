@@ -14,6 +14,14 @@ async function readObject(env,key){const file=await env.BUCKET.get(key);return f
 async function putObject(env,key,data){await env.BUCKET.put(key,JSON.stringify(data),{httpMetadata:{contentType:'application/json'}})}
 function ghError(status){if(status===401||status===403)return 'GitHub denied access. Check the token expiration and repository Contents: Read-only permission.';if(status===404)return 'The repository or published snapshot is not accessible yet. Check repository permissions and the GitHub Actions run.';return 'GitHub is temporarily unavailable. Try again later.'}
 async function ghFetch(path,token,raw=false){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);try{let res=await fetch('https://api.github.com/repos/'+GH_REPO+path,{headers:{Authorization:'Bearer '+token,'User-Agent':'IceEdgeAnalytics','Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},signal:controller.signal,redirect:'error'});if(!res.ok){let error=new Error(ghError(res.status));error.httpStatus=res.status;throw error}if(Number(res.headers.get('Content-Length'))>5_000_000)throw Error('The processed file is too large.');const body=await res.text();if(body.length>5_000_000)throw Error('The processed file is too large.');return JSON.parse(body)}finally{clearTimeout(timer)}}
+function gameXgValid(history){
+ if(history===undefined)return true; // Backward compatible with older snapshots.
+ if(!history||typeof history!=='object'||Array.isArray(history))return false;
+ const entries=Object.entries(history);if(entries.length>2000)return false;let count=0;
+ for(const [id,rows] of entries){if(!/^\d{7,9}$/.test(id)||!Array.isArray(rows)||rows.length>250)return false;const seen=new Set();
+  for(const row of rows){if(!Array.isArray(row)||row.length!==3||!Number.isSafeInteger(row[0])||!/^20\d{2}02\d{4}$/.test(String(row[0]))||!teamCodes.has(row[1])||typeof row[2]!=='number'||!Number.isFinite(row[2])||row[2]<0||seen.has(row[0]))return false;seen.add(row[0]);if(++count>100000)return false}
+ }return true;
+}
 function snapshotValid(d){if(!d||d.schemaVersion!==1||d.sourceType!=='moneypuck-csv'||!cleanDate(d.date)||!cleanDate(d.through)||d.through>d.date||!Array.isArray(d.teams)||!Array.isArray(d.skaters)||!Array.isArray(d.goalies)||!Array.isArray(d.lines)||!Array.isArray(d.matchups))return false;
  const codes=new Set(d.teams.map(t=>t.code));if(codes.size!==teamCodes.size||d.teams.length!==teamCodes.size||[...teamCodes].some(c=>!codes.has(c)))return false;
  if(d.teams.some(t=>typeof t.name!=='string'||t.name.length>100))return false;
@@ -21,7 +29,7 @@ function snapshotValid(d){if(!d||d.schemaVersion!==1||d.sourceType!=='moneypuck-
  if(d.skaters.length<32||d.skaters.length>2000||d.skaters.some(p=>!validRow(p)||!num(p.xg5)||!num(p.xgRate)||!num(p.xg10)||!Number.isInteger(p.games5)||p.games5<1||p.games5>5||!Number.isInteger(p.games10)||p.games10<p.games5||p.games10>10||!num(p.goals)||!num(p.shots)||!num(p.toi)||!cleanDate(p.last)))return false;
  if(d.goalies.length<32||d.goalies.length>250||d.goalies.some(p=>!validRow(p)||!num(p.gsax5)||!num(p.gsax10)||!num(p.games5)||!num(p.games10)||!cleanDate(p.last)))return false;
  if(d.lines.length<32||d.lines.length>2000||d.lines.some(p=>!validRow(p)||!num(p.xgf)||!num(p.xga)||!num(p.toi)||!num(p.games)||!cleanDate(p.last)))return false;
- if(d.matchups.length!==0||d.coverage?.skaters!==d.through||d.coverage?.goalies!==d.through||d.coverage?.lines!==d.through)return false;
+ if(!gameXgValid(d.gameXg)||d.matchups.length!==0||d.coverage?.skaters!==d.through||d.coverage?.goalies!==d.through||d.coverage?.lines!==d.through)return false;
  let research=d.research;if(!research||typeof research.numpy_version!=='string'||!Array.isArray(research.form)||research.form.length>2000||research.form.some(p=>!validRow(p)||!num(p.recent)||!num(p.prior)||!num(p.delta)))return false;
  let diag=research.diagnostics;if(!diag||!Number.isInteger(diag.n)||!Array.isArray(diag.bins)||diag.bins.length>20||diag.bins.some(b=>!num(b.expected)||!num(b.actual)||!num(b.n)||typeof b.label!=='string'))return false;
  return true;

@@ -91,6 +91,22 @@ def skater_summary(rows):
         result.append({'team':team,'name':top['name'],'playerId':pid,'pos':top['position'],'xg5':rounded(x5),'xgRate':rounded(x5/len(five)),'games5':len(five),'toi':rounded(total(five,'icetime')/60/len(five),1),'shots':int(total(five,'I_F_shotsOnGoal')),'goals':int(total(five,'I_F_goals')),'last':top['date'],'xg10':rounded(x10),'games10':len(ten),'rank':team+'|'+pid,'injury':'Not provided'})
     return sorted(result,key=lambda p:(p['team'],-p['xgRate'],p['name']))
 
+def skater_game_xg(rows):
+    # Exact NHL player/game IDs. Store compact [game ID, team, xG] tuples.
+    # A zero xG value is a real observation; missing appearances stay absent.
+    by_player=collections.defaultdict(list)
+    seen=set()
+    for row in rows:
+        pid=str(row['id']); gid=str(row['gameId'])
+        if not re.fullmatch(r'[0-9]{7,9}',pid):
+            raise ValueError(f'Invalid NHL skater ID: {pid}')
+        key=(pid,gid)
+        if key in seen:
+            raise ValueError(f'Duplicate skater/game across teams: {key}')
+        seen.add(key)
+        by_player[pid].append([int(gid),row['team'],row['I_F_xGoals']])
+    return {pid:sorted(games,key=lambda g:g[0],reverse=True) for pid,games in sorted(by_player.items())}
+
 def goalie_window(rows):
     goals=total(rows,'goals');on=total(rows,'ongoal');hd=total(rows,'highDangerShots');hdg=total(rows,'highDangerGoals');seconds=total(rows,'icetime')
     return (rounded(total(rows,'xGoals')-goals),rounded(divide(on-goals,on),4),rounded(divide(goals*3600,seconds),2),rounded(divide(hd-hdg,hd),4))
@@ -122,7 +138,7 @@ def build(folder:Path,date:str):
     if len(set(coverage.values()))!=1:raise ValueError(f'CSV bundles have different latest game dates: {coverage}')
     skaters=skater_summary(loaded['skaters'][0]);goalies=goalie_summary(loaded['goalies'][0]);lines=line_summary(loaded['lines'][0]);through=max(coverage.values())
     research={'numpy_version':np.__version__,'form':recent_form(skaters),'diagnostics':xg_diagnostics(skaters)}
-    return {'schemaVersion':1,'sourceType':'moneypuck-csv','date':date,'through':through,'source':f'MoneyPuck CSVs · {date}','teams':TEAMS,'skaters':skaters,'goalies':goalies,'lines':lines,'matchups':[],'research':research,'coverage':coverage,'rowCounts':{k:v[2] for k,v in loaded.items()},'injuriesAvailable':False,'methodology':{'skaters':'all situations, last 5/10 appearances for each team/player, regular season','goalies':'all situations, last 5/10 appearances, regular season','lines':'5-on-5, latest 5 team games, top 15 combinations by ice time per team'}}
+    return {'schemaVersion':1,'sourceType':'moneypuck-csv','date':date,'through':through,'source':f'MoneyPuck CSVs · {date}','teams':TEAMS,'skaters':skaters,'gameXg':skater_game_xg(loaded['skaters'][0]),'goalies':goalies,'lines':lines,'matchups':[],'research':research,'coverage':coverage,'rowCounts':{k:v[2] for k,v in loaded.items()},'injuriesAvailable':False,'methodology':{'gameXg':'all situations, exact NHL player/game/team IDs, regular-season appearances; [gameId, team, individual xG] tuples','skaters':'all situations, last 5/10 appearances for each team/player, regular season','goalies':'all situations, last 5/10 appearances, regular season','lines':'5-on-5, latest 5 team games, top 15 combinations by ice time per team'}}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--incoming',type=Path,default=Path('iceedge-data/incoming'));parser.add_argument('--folder',type=Path);parser.add_argument('--date');parser.add_argument('--out',type=Path,default=Path('iceedge-data/published/latest.json'));args=parser.parse_args()

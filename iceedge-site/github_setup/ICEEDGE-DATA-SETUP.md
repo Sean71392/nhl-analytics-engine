@@ -29,3 +29,12 @@ Run locally if desired:
 python3 -m pip install -r iceedge_pipeline/requirements.txt
 python3 iceedge_pipeline/build_snapshot.py
 ```
+
+## Player game-by-game xG
+
+The pipeline retains each regular-season skater appearance as a compact tuple
+`[gameId, team, individual xG]` under `gameXg[playerId]`. IceEdge joins it
+to official NHL game logs by player ID, game ID and team. An unmatched game
+is displayed as missing, not as zero; genuine zero-xG games remain included
+in historical rates and averages. Continue uploading the same three CSV
+bundles. The workflow automatically rebuilds the history.

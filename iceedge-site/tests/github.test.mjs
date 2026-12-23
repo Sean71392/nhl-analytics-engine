@@ -14,6 +14,9 @@ test('owner-only GitHub connection, encrypted credentials and last-good fallback
   assert.equal((await req('connect',{token},true,'https://evil.test')).status,403);
   let res=await req('connect',{token});assert.equal(res.status,200);let d=await res.json();assert.equal(d.status,'ready',JSON.stringify(d).slice(0,300));assert.equal(d.snapshot.skaters.length,snapshot.skaters.length);
   assert.ok([...bucket.m.values()].every(x=>!x.includes(token)));
+  const actual=JSON.parse(fs.readFileSync('web/game-xg.js','utf8').replace(/^window\.ICE_GAME_XG\s*=\s*/,'').trim().replace(/;$/,''));
+  upstream={...snapshot,gameXg:actual.players};d=await(await req('latest?refresh=1')).json();assert.equal(d.status,'ready');assert.ok(d.snapshot.gameXg['8476453'].length>10);assert.equal(d.snapshot.gameXg['8476453'][0][2],.828);
+  upstream={...snapshot,gameXg:{'8476453':[[2026020590,'TBL',.828],[2026020590,'FLA',0]]}};d=await(await req('latest?refresh=1')).json();assert.equal(d.status,'stale');assert.equal(d.snapshot.gameXg['8476453'][0][2],.828);
   upstream={...snapshot,teams:[]};d=await(await req('latest?refresh=1')).json();assert.equal(d.status,'stale');assert.equal(d.snapshot.through,snapshot.through);
   fail=true;d=await(await req('latest?refresh=1')).json();assert.equal(d.status,'stale');assert.equal(d.snapshot.through,snapshot.through);
   res=await req('disconnect',{});assert.equal(res.status,200);assert.equal(bucket.m.size,0);
