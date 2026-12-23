@@ -1,0 +1,194 @@
+[
+  {
+    "code": "ANA",
+    "name": "Anaheim Ducks",
+    "bg": "#B95100",
+    "fg": "#FFFFFF"
+  },
+  {
+    "code": "BOS",
+    "name": "Boston Bruins",
+    "bg": "#000000",
+    "fg": "#FFDA00"
+  },
+  {
+    "code": "BUF",
+    "name": "Buffalo Sabres",
+    "bg": "#31518D",
+    "fg": "#FFFF00"
+  },
+  {
+    "code": "CGY",
+    "name": "Calgary Flames",
+    "bg": "#B80000",
+    "fg": "#FFE37D"
+  },
+  {
+    "code": "CAR",
+    "name": "Carolina Hurricanes",
+    "bg": "#000000",
+    "fg": "#FF0000"
+  },
+  {
+    "code": "CHI",
+    "name": "Chicago Blackhawks",
+    "bg": "#B90000",
+    "fg": "#FFE37D"
+  },
+  {
+    "code": "COL",
+    "name": "Colorado Avalanche",
+    "bg": "#8B162B",
+    "fg": "#BBD8FE"
+  },
+  {
+    "code": "CBJ",
+    "name": "Columbus Blue Jackets",
+    "bg": "#071F4E",
+    "fg": "#FF7777"
+  },
+  {
+    "code": "DAL",
+    "name": "Dallas Stars",
+    "bg": "#008349",
+    "fg": "#FFFFFF"
+  },
+  {
+    "code": "DET",
+    "name": "Detroit Red Wings",
+    "bg": "#C8102E",
+    "fg": "#FFFFFF"
+  },
+  {
+    "code": "EDM",
+    "name": "Edmonton Oilers",
+    "bg": "#0069A8",
+    "fg": "#FF8F00"
+  },
+  {
+    "code": "FLA",
+    "name": "Florida Panthers",
+    "bg": "#32518E",
+    "fg": "#DEC584"
+  },
+  {
+    "code": "LAK",
+    "name": "Los Angeles Kings",
+    "bg": "#101010",
+    "fg": "#7030A0"
+  },
+  {
+    "code": "MIN",
+    "name": "Minnesota Wild",
+    "bg": "#005E23",
+    "fg": "#FF0000"
+  },
+  {
+    "code": "MTL",
+    "name": "Montreal Canadiens",
+    "bg": "#FF0000",
+    "fg": "#001B4C"
+  },
+  {
+    "code": "NSH",
+    "name": "Nashville Predators",
+    "bg": "#071E4A",
+    "fg": "#FFDF6E"
+  },
+  {
+    "code": "NJD",
+    "name": "New Jersey Devils",
+    "bg": "#FF1D28",
+    "fg": "#000000"
+  },
+  {
+    "code": "NYI",
+    "name": "New York Islanders",
+    "bg": "#072356",
+    "fg": "#FF8F00"
+  },
+  {
+    "code": "NYR",
+    "name": "New York Rangers",
+    "bg": "#071F4E",
+    "fg": "#FF0000"
+  },
+  {
+    "code": "OTT",
+    "name": "Ottawa Senators",
+    "bg": "#B80000",
+    "fg": "#DEC584"
+  },
+  {
+    "code": "PHI",
+    "name": "Philadelphia Flyers",
+    "bg": "#080808",
+    "fg": "#FF9D50"
+  },
+  {
+    "code": "PIT",
+    "name": "Pittsburgh Penguins",
+    "bg": "#FFFF00",
+    "fg": "#000000"
+  },
+  {
+    "code": "SJS",
+    "name": "San Jose Sharks",
+    "bg": "#00ADA0",
+    "fg": "#000000"
+  },
+  {
+    "code": "SEA",
+    "name": "Seattle Kraken",
+    "bg": "#005567",
+    "fg": "#FF0000"
+  },
+  {
+    "code": "STL",
+    "name": "St. Louis Blues",
+    "bg": "#34558D",
+    "fg": "#FFE18C"
+  },
+  {
+    "code": "TBL",
+    "name": "Tampa Bay Lightning",
+    "bg": "#071E4A",
+    "fg": "#FFFFFF"
+  },
+  {
+    "code": "TOR",
+    "name": "Toronto Maple Leafs",
+    "bg": "#FFFFFF",
+    "fg": "#00205B"
+  },
+  {
+    "code": "UTA",
+    "name": "Utah Mammoth",
+    "bg": "#101010",
+    "fg": "#B5D9F5"
+  },
+  {
+    "code": "VAN",
+    "name": "Vancouver Canucks",
+    "bg": "#06214E",
+    "fg": "#63D394"
+  },
+  {
+    "code": "VGK",
+    "name": "Vegas Golden Knights",
+    "bg": "#090909",
+    "fg": "#D7B95F"
+  },
+  {
+    "code": "WSH",
+    "name": "Washington Capitals",
+    "bg": "#FFFFFF",
+    "fg": "#FF0000"
+  },
+  {
+    "code": "WPG",
+    "name": "Winnipeg Jets",
+    "bg": "#E7E6E6",
+    "fg": "#002060"
+  }
+]
